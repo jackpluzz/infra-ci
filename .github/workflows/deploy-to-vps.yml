@@ -1,0 +1,46 @@
+name: Deploy to VPS
+
+on:
+  workflow_call:
+    inputs:
+      deploy_path:
+        required: true
+        type: string
+      compose_file:
+        required: false
+        type: string
+        default: 'docker-compose.yml'
+    secrets:
+      SSH_PRIVATE_KEY:
+        required: true
+      VPS_HOST:
+        required: true
+      SSH_USER:
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy files to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: '.'
+          target: ${{ inputs.deploy_path }}
+          strip_components: 0  # Keep the root structure
+
+      - name: Deploy on VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd ${{ inputs.deploy_path }}
+            docker-compose -f ${{ inputs.compose_file }} up -d --build

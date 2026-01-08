@@ -43,4 +43,4 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd ${{ inputs.deploy_path }}
-            docker-compose -f ${{ inputs.compose_file }} up -d --build
+            docker compose -f ${{ inputs.compose_file }} up -d --build
